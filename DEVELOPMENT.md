@@ -68,3 +68,9 @@ Tests: `node test/v028.browser.cjs` covers 320, 390, 430, and 820px Chromium vie
 
 ## V0.29 reliability
 See [the release QA checklist](QA-V0.29.md) for scope, synthetic verification, deployment gate and the manual iPhone steps. Existing player data is not moved automatically; local guest records can be explicitly copied without overwriting a populated account. Campaign communications distinguish synchronized personal dismissal from DM-wide archival or confirmed deletion. Tactical disband/clear and encounter end are reversible; historical combat log rows remain append-only.
+
+## V0.30 core gameplay
+
+Use **Characters → Campaign roster** to enroll a synced character. The DM sees only enrolled, active character names and IDs, not the rest of the account. Use **Missions** to assign the party, then **Command → Party formation** to arrange starting positions. Save the formation, import it into **Encounter & initiative**, enter initiatives and start the encounter. A linked encounter can open rewards after ending, and missions also offer a direct reward shortcut. Legacy tactical and local tools remain under labeled disclosures; no old board, mission or combat rows are moved.
+
+Awards are atomic and limited to one immutable payout per mission. Distributing identical awards again returns the original receipt; different awards on the same mission are rejected. Gold and loot can go to a character or the party treasury; XP and an optional one-level milestone apply to selected characters. Equal mode uses the mission's saved party order to assign integer remainders. Personal data is applied through the existing sync store, and the reward receipt prevents a stale client from dropping a payout in conflict resolution. Unsent local edits in that case are kept in a recovery copy. Approved deletion of archived, unreferenced gameplay records does not delete combat logs or delivered rewards. See [QA-V0.30](QA-V0.30.md).
