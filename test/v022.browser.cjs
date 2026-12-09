@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 (async()=>{
   let server,browser;
   if(!process.env.KV_BASE_URL){
-    const allowed=new Set(['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js']);
+    const allowed=new Set(['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js']);
     server=http.createServer((req,res)=>{
       const p=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';
       if(!allowed.has(p)){res.writeHead(404).end();return;}

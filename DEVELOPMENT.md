@@ -7,7 +7,7 @@ Release in order. Verify each milestone with synthetic data at the app entry poi
 - [x] V0.21 Automatic cloud synchronization with conflict protection.
 - [x] V0.22 Character portraits.
 - [x] V0.23 Shared party inventory and treasury.
-- [ ] V0.24 Integrated campaign journals, atlas, and codex.
+- [x] V0.24 Integrated campaign journals, atlas, and codex.
 - [ ] V0.25 Multiplayer tactical command system.
 - [ ] V0.26 DM encounter and initiative management.
 - [ ] V0.27 Dice rolling and combat logs.
@@ -44,3 +44,8 @@ Synthetic tests: `node test/v023.rls.cjs` and `node test/v023.browser.cjs`.
 Missions, Atlas, and Codex now each show the corresponding campaign records beside the original local tools. The journal combines mission dispatches and session entries. DMs can save a private draft, then explicitly publish or withdraw it. Members see published entries only. The library reuses the existing campaign RLS and dispatch editor; no local records are uploaded automatically.
 
 Synthetic browser test: `node test/v024.browser.cjs`.
+
+## V0.25 multiplayer tactical command
+The Command tab now has an 8 × 8 shared campaign board beside the original local tool. The DM creates units and may assign them to campaign members. Members can view the board but only change positions, status, and orders for their assigned units. DMs can update every unit in their own campaign. Per-unit revision checks reject stale changes without discarding the draft. Open boards refresh when visible and clean. No production units were created by deployment or testing.
+
+Synthetic tests: `node test/v025.rls.cjs` and `node test/v025.browser.cjs`.
