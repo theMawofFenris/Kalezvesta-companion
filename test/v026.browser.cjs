@@ -1,14 +1,14 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
 const {chromium}=require('playwright');
 const owner='11111111-1111-4111-8111-111111111111',member='22222222-2222-4222-8222-222222222222',cid='77777777-7777-4777-8777-777777777777';
-const allowed=['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','tactical-command.js','encounter-initiative.js','combat-log.js'];
+const allowed=['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js'];
 (async()=>{
  let server,browser;
  if(!process.env.KV_BASE_URL){
   server=http.createServer((q,r)=>{
    const f=new URL(q.url,'http://localhost').pathname.slice(1)||'index.html';
    if(!allowed.includes(f)){r.writeHead(404).end();return;}
-   r.setHeader('Content-Type',f.endsWith('.html')?'text/html':'application/javascript');r.end(fs.readFileSync(path.resolve(__dirname,'..',f)));
+   r.setHeader('Content-Type',f.endsWith('.html')?'text/html':f.endsWith('.css')?'text/css':'application/javascript');r.end(fs.readFileSync(path.resolve(__dirname,'..',f)));
   });
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
  }

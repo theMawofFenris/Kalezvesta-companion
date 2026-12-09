@@ -11,8 +11,8 @@ let server;
 if(!process.env.KV_BASE_URL){
   server=http.createServer((req,res)=>{
     const route=new URL(req.url,'http://localhost').pathname;const file=route==='/'?'index.html':route.slice(1);
-    if(!['index.html','account-storage.js','character-data.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js'].includes(file)){res.writeHead(404).end();return;}
-    res.setHeader('Content-Type',file.endsWith('.html')?'text/html':'application/javascript');
+    if(!['index.html','account-storage.js','character-data.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js'].includes(file)){res.writeHead(404).end();return;}
+    res.setHeader('Content-Type',file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':'application/javascript');
     res.end(fs.readFileSync(path.resolve(__dirname,'..',file)));
   });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));

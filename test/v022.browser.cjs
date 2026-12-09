@@ -3,11 +3,11 @@ const {chromium}=require('playwright');
 (async()=>{
   let server,browser;
   if(!process.env.KV_BASE_URL){
-    const allowed=new Set(['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js']);
+    const allowed=new Set(['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js']);
     server=http.createServer((req,res)=>{
       const p=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';
       if(!allowed.has(p)){res.writeHead(404).end();return;}
-      res.setHeader('Content-Type',p.endsWith('.html')?'text/html':'application/javascript');res.end(fs.readFileSync(path.resolve(__dirname,'..',p)));
+      res.setHeader('Content-Type',p.endsWith('.html')?'text/html':p.endsWith('.css')?'text/css':'application/javascript');res.end(fs.readFileSync(path.resolve(__dirname,'..',p)));
     });
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   }

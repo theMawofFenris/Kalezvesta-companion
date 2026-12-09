@@ -10,13 +10,13 @@ const until=async fn=>{
   throw Error('Timed out waiting for a sync condition');
 };
 (async()=>{
-const files=new Set(['index.html','account-storage.js','character-data.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js']);
+const files=new Set(['index.html','account-storage.js','character-data.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js']);
 let server,browser;
 if(!process.env.KV_BASE_URL){
   server=http.createServer((req,res)=>{
     const p=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';
     if(!files.has(p)){res.writeHead(404).end();return;}
-    res.setHeader('Content-Type',p.endsWith('.html')?'text/html':'application/javascript');
+    res.setHeader('Content-Type',p.endsWith('.html')?'text/html':p.endsWith('.css')?'text/css':'application/javascript');
     res.end(fs.readFileSync(path.resolve(__dirname,'..',p)));
   });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));

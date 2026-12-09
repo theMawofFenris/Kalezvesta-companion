@@ -10,8 +10,8 @@ Release in order. Verify each milestone with synthetic data at the app entry poi
 - [x] V0.24 Integrated campaign journals, atlas, and codex.
 - [x] V0.25 Multiplayer tactical command system.
 - [x] V0.26 DM encounter and initiative management.
-- [ ] V0.27 Dice rolling and combat logs.
-- [ ] V0.28 Mobile interface refinement. Stop here.
+- [x] V0.27 Dice rolling and combat logs.
+- [x] V0.28 Mobile interface refinement. Stop here.
 
 ## V0.19 migration
 The character and inventory storage keys do not change. New inventories are keyed by immutable character IDs. The first local migration copies the legacy character and inventory payloads before writing IDs or rekeying inventories. An inventory-only import has no reliable character order: those legacy entries remain recoverable as archived inventories. With a paired backup, legacy inventory positions use the character order in that backup. Archiving a character removes it from the active picker without deleting the character or inventory. The Archived characters panel reverses that action.
@@ -59,3 +59,8 @@ Synthetic browser test: `node test/v026.browser.cjs`.
 Command → Dice & combat log supports common tabletop notation such as d20, 2d6+3, and 1d8-1. It rolls locally with the browser cryptographic random source and rejection sampling. Rolling alone does not share data; use Record last roll to append it to the chosen campaign. Campaign members may also append notes. The new log records a server-derived author and timestamp and denies updates/deletes. It is campaign-scoped; the latest 100 entries are shown. This is a table tool, not a server-verified dice protocol.
 
 Synthetic tests: `node test/v027.dice.cjs`, `node test/v027.rls.cjs`, and `node test/v027.browser.cjs`.
+
+## V0.28 mobile refinement
+Small phones get a two-row fixed nav when needed, with safe-area spacing and 44px touch targets. Switching tabs starts at the top of the new panel on phones. Portrait controls span the form, coin fields wrap into three columns, and the tactical board scrolls independently without pushing the entire page sideways. No schema or player data format changed.
+
+Tests: `node test/v028.browser.cjs` covers 320, 390, 430, and 820px Chromium viewports, nav access, portrait controls, form sizes, and the tactical board. This is simulated mobile coverage, not physical-device Safari testing. The checklist records completed implementation and local tests; the GitHub Pages deployment is tracked separately.

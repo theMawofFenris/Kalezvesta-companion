@@ -1,0 +1,76 @@
+/* Keep the tabletop features reachable on phones without squeezing desktop views. */
+:root {
+  --nav-height: 66px;
+}
+html {
+  scroll-padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 10px);
+}
+body {
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 18px);
+}
+nav[aria-label="Main navigation"] {
+  padding-inline: max(5px, env(safe-area-inset-left, 0px)) max(5px, env(safe-area-inset-right, 0px));
+}
+nav[aria-label="Main navigation"] button {
+  min-width: 0;
+  min-height: 46px;
+  line-height: 1.18;
+  text-align: center;
+}
+#characterFields .portrait-box {
+  grid-column: 1 / -1;
+}
+#sharedResults section, .campaign-library-rows article, #combatLogPanel li, #initiativePanel ol li {
+  overflow-wrap: anywhere;
+}
+.tactical-viewport {
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.tactical-viewport:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.mobile-board-hint {
+  display: none;
+}
+@media (max-width: 600px) {
+  body {
+    padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
+    padding-top: max(12px, env(safe-area-inset-top, 0px));
+  }
+  header { margin-bottom: 12px; padding-bottom: 12px; }
+  section { padding: 12px; margin-block: 12px; }
+  section > section { padding: 10px; }
+  .module { min-height: 98px; padding: 12px; }
+  .module strong { font-size: 17px; }
+  button { min-height: 44px; white-space: normal; }
+  input:not([type=checkbox]), textarea, select { font-size: 16px; max-width: 100%; }
+  input[type=checkbox] { min-width: 22px; }
+  #inventoryFields > label {
+    width: calc((100% - 19px) / 3);
+    font-size: 12px;
+    margin-right: 5px;
+  }
+  #characterFields { gap: 0 9px; }
+  #tacticalCreate { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; }
+  #tacticalCreate label { min-width: 0; }
+  #tacticalAdd { grid-column: 1 / -1; justify-self: start; }
+  #tacticalGrid { min-width: 376px; }
+  #tacticalGrid button { min-height: 44px; }
+  .mobile-board-hint { display: block; color: var(--muted); }
+  #initiativePanel ol, #combatLogPanel ol { padding-inline-start: 22px; }
+  #initiativePanel ol li + li, #combatLogPanel ol li + li { margin-block-start: 9px; }
+}
+@media (max-width: 370px) {
+  :root { --nav-height: 113px; }
+  nav[aria-label="Main navigation"] {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  nav[aria-label="Main navigation"] button { width: 100%; max-width: none; }
+}
+@media (min-width: 371px) and (max-width: 455px) {
+  nav[aria-label="Main navigation"] button { font-size: 10px; padding-inline: 2px; }
+}

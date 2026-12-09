@@ -95,7 +95,7 @@
             id:r.user_id,name:(profiles??[]).find(v=>v.user_id===r.user_id)?.display_name||'Player '+r.user_id.slice(-6)
           }));
         }
-        if(!quiet)status('Loaded '+ctx.board.rows.length+' units. Positions are shared within this campaign.');
+        if(!quiet)status('Loaded '+ctx.board.rows.length+(ctx.board.rows.length===1?' unit.':' units.')+' Positions are shared within this campaign.');
       }catch(error){if(same(ctx)&&!quiet)status(error.message);}
       finally{ctx.board.busy=false;if(same(ctx))draw();}
     }
