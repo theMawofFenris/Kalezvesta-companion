@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 (async()=>{
   let server,browser;
   if(!process.env.KV_BASE_URL){
-    const allowed=new Set(['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js']);
+    const allowed=new Set(['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js']);
     server=http.createServer((req,res)=>{
       const p=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';
       if(!allowed.has(p)){res.writeHead(404).end();return;}
@@ -18,7 +18,7 @@ const {chromium}=require('playwright');
     await ctx.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
     const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(base);
-    assert.match(await page.locator('body').innerText(),/V0\.(2[2-8])/);
+    assert.match(await page.locator('body').innerText(),/V0\.(2[2-9])/);
     await page.locator('#characterTab').click();
     await page.locator('#newCharacter').click();
     const id=await page.locator('#characterPick').inputValue();

@@ -11,7 +11,8 @@ Release in order. Verify each milestone with synthetic data at the app entry poi
 - [x] V0.25 Multiplayer tactical command system.
 - [x] V0.26 DM encounter and initiative management.
 - [x] V0.27 Dice rolling and combat logs.
-- [x] V0.28 Mobile interface refinement. Stop here.
+- [x] V0.28 Mobile interface refinement (original release stopping point).
+- [x] V0.29 Interface cleanup and functional reliability (separately authorized). Stop here.
 
 ## V0.19 migration
 The character and inventory storage keys do not change. New inventories are keyed by immutable character IDs. The first local migration copies the legacy character and inventory payloads before writing IDs or rekeying inventories. An inventory-only import has no reliable character order: those legacy entries remain recoverable as archived inventories. With a paired backup, legacy inventory positions use the character order in that backup. Archiving a character removes it from the active picker without deleting the character or inventory. The Archived characters panel reverses that action.
@@ -64,3 +65,6 @@ Synthetic tests: `node test/v027.dice.cjs`, `node test/v027.rls.cjs`, and `node 
 Small phones get a two-row fixed nav when needed, with safe-area spacing and 44px touch targets. Switching tabs starts at the top of the new panel on phones. Portrait controls span the form, coin fields wrap into three columns, and the tactical board scrolls independently without pushing the entire page sideways. No schema or player data format changed.
 
 Tests: `node test/v028.browser.cjs` covers 320, 390, 430, and 820px Chromium viewports, nav access, portrait controls, form sizes, and the tactical board. This is simulated mobile coverage, not physical-device Safari testing. The checklist records completed implementation and local tests; the GitHub Pages deployment is tracked separately.
+
+## V0.29 reliability
+See [the release QA checklist](QA-V0.29.md) for scope, synthetic verification, deployment gate and the manual iPhone steps. Existing player data is not moved automatically; local guest records can be explicitly copied without overwriting a populated account. Campaign communications distinguish synchronized personal dismissal from DM-wide archival or confirmed deletion. Tactical disband/clear and encounter end are reversible; historical combat log rows remain append-only.

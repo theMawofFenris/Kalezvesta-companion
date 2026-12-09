@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
 const {chromium}=require('playwright');
-const allowed=['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js'];
+const allowed=['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js'];
 const uid='11111111-1111-4111-8111-111111111111',cid='77777777-7777-4777-8777-777777777777';
 (async()=>{
  let server,browser;
@@ -34,7 +34,7 @@ const uid='11111111-1111-4111-8111-111111111111',cid='77777777-7777-4777-8777-77
    const page=await context.newPage();
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto(base);
-   assert.match(await page.locator('body').innerText(),/V0\.28/);
+   assert.match(await page.locator('body').innerText(),/V0\.2[89]/);
    return {context,page};
   }
   const metrics=page=>page.evaluate(()=>{

@@ -10,7 +10,7 @@ const until=async fn=>{
   throw Error('Timed out waiting for a sync condition');
 };
 (async()=>{
-const files=new Set(['index.html','account-storage.js','character-data.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js']);
+const files=new Set(['index.html','account-storage.js','character-data.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js']);
 let server,browser;
 if(!process.env.KV_BASE_URL){
   server=http.createServer((req,res)=>{
@@ -61,7 +61,7 @@ try{
     const p=await ctx.newPage();
     p.on('pageerror',e=>errors.push(e.message));
     await p.goto(base);
-    assert.match(await p.locator('body').innerText(),/V0\.(21|2[2-8])/);
+    assert.match(await p.locator('body').innerText(),/V0\.(21|2[2-9])/);
     await p.locator('#homeTab').click();
     await p.locator('#accountEmail').fill('sync@example.test');
     await p.locator('#accountPassword').fill('synthetic-password');
