@@ -42,6 +42,7 @@
     function display(text,choices=false) {
       ui('syncStatus').textContent=text;
       ui('syncConflict').hidden=!choices;
+      ui('syncUseDevice').hidden=Boolean(conflict?.rewardChange);
     }
     function schedule(delay=650){
       clearTimeout(timer);
@@ -51,6 +52,8 @@
       const a=d.read(storage,d.characterKey),b=d.read(storage,d.inventoryKey);
       if(a===null&&b===null)return null;
       const payload={format:1,character:a??[],inventory:b??{}};
+      const receipts=d.read(storage,META)?.payload?.rewardReceipts;
+      if(object(receipts))payload.rewardReceipts=receipts;
       if(!validPayload(payload))throw Error('Local data needs verification before it can be synced.');
       return payload;
     }
@@ -96,8 +99,12 @@
         const decision=decide(device,cloud,base);
         if(decision==='missing')throw Error('The previous cloud copy is missing. Local changes are kept.');
         if(decision==='conflict'){
-          conflict={owner:ctx.owner,cloud};
-          display('Both copies changed. Choose which copy to use; both originals will be saved on this device.',true);
+          const rewardChange=Boolean(cloud?.payload?.rewardReceipts)
+            && !same(cloud.payload.rewardReceipts,base?.payload?.rewardReceipts);
+          conflict={owner:ctx.owner,cloud,rewardChange};
+          display(rewardChange
+            ? 'Rewards arrived while you had local edits. Use the cloud copy to keep the rewards. Your local edits will be saved in a recovery copy you can export.'
+            : 'Both copies changed. Choose which copy to use; both originals will be saved on this device.',true);
           return;
         }
         conflict=null;
@@ -125,7 +132,7 @@
     }
     async function resolve(useDevice){
       const ctx=context(),candidate=conflict;
-      if(!ctx||!candidate||candidate.owner!==ctx.owner||busy)return;
+      if(!ctx||!candidate||candidate.owner!==ctx.owner||busy||(useDevice&&candidate.rewardChange))return;
       if(!confirm(useDevice?'Use this device’s version? Both copies will be saved on this device first.':'Use the cloud version? Both copies will be saved on this device first.'))return;
       busy=true;
       try{

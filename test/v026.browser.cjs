@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
 const {chromium}=require('playwright');
 const owner='11111111-1111-4111-8111-111111111111',member='22222222-2222-4222-8222-222222222222',cid='77777777-7777-4777-8777-777777777777';
-const allowed=['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js'];
+const allowed=['formation-v030.js','formation-v030.css','encounter-v030.css','missions-v030.js','rewards-v030.js','workflow-v030.css','encounter-v030.css','index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js'];
 (async()=>{
  let server,browser;
  if(!process.env.KV_BASE_URL){
@@ -34,6 +34,7 @@ const allowed=['index.html','character-data.js','account-storage.js','personal-s
     if(m==='GET'){
       if(url.searchParams.get('kind')==='in.(session,encounter)')return send([]);
       assert.equal(url.searchParams.get('campaign_id'),'eq.'+cid);
+      if(url.searchParams.get('kind')==='eq.formation')return send([]);
       assert.equal(url.searchParams.get('kind'),'eq.encounter');
       assert.equal(url.searchParams.get('payload->>format'),'eq.initiative-v026');
       const k=['encounter'];
@@ -51,7 +52,7 @@ const allowed=['index.html','character-data.js','account-storage.js','personal-s
     if(!r)return send([]);Object.assign(r,post);return send([r]);
    });
    const p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>errors.push(e.message));await p.goto(base);
-   assert.match(await p.locator('body').innerText(),/V0\.2[6-9]/);
+   assert.match(await p.locator('body').innerText(),/V0\.(2[6-9]|30)/);
    await p.locator('#accountEmail').fill('fixture@example.test');await p.locator('#accountPassword').fill('synthetic-password');
    await p.locator('#accountForm').evaluate(f=>f.requestSubmit());
    await p.waitForFunction(()=>document.querySelector('#accountStatus').textContent.includes('Manual cloud backups available'));
@@ -73,14 +74,15 @@ const allowed=['index.html','character-data.js','account-storage.js','personal-s
     await ui(a).getByLabel('Initiative',{exact:true}).nth(idx).fill(i===0?'14':'8');
     await ui(a).getByLabel('Initiative',{exact:true}).nth(idx).press('Tab');
   }
-  await ui(a).getByRole('button',{name:'Next turn'}).click();
+  await ui(a).getByRole('button',{name:'Start encounter'}).click();
+  await ui(a).getByText('Encounter started.',{exact:true}).waitFor();
   await ui(a).getByText('Round 1 · Active: Scout',{exact:true}).waitFor();
   await ui(a).getByRole('button',{name:'Next turn'}).click();
   await ui(a).getByText('Round 1 · Active: Guardian',{exact:true}).waitFor();
   await ui(a).getByRole('button',{name:'Next turn'}).click();
   await ui(a).getByText('Round 2 · Active: Scout',{exact:true}).waitFor();
   await ui(a).getByRole('button',{name:'Save encounter',exact:true}).click();
-  await ui(a).getByText('Private encounter draft saved.',{exact:true}).waitFor();
+  await ui(a).getByText('Private encounter saved.',{exact:true}).waitFor();
   await b.locator('#commandTab').click();
   await ui(b).getByText('0 encounters loaded.',{exact:true}).waitFor();
   assert.equal(await ui(b).getByRole('button',{name:'New encounter draft'}).isVisible(),false);

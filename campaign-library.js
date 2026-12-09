@@ -11,9 +11,9 @@
   const filters=[['active','Active'],['unread','Unread'],['archive','Campaign archive'],['dismissed','Dismissed (only you)'],['completed','Completed / inactive missions'],['all','All campaign entries']];
   const missionStatuses=['Active','Completed','Failed','Abandoned'];
   const fresh=()=>({id:null,kind:null,title:'',body:'',missionStatus:'Active'});
-  const completed=r=>r.kind==='mission'&&['completed','failed','abandoned'].includes(String(r.payload?.status??'').toLowerCase());
+  const completed=r=>r.kind==='mission'&&['completed','failed','abandoned','canceled','cancelled'].includes(String(r.payload?.status??'').toLowerCase());
   const acceptable=(r,v,isDM)=>r&&typeof r.id==='string'&&typeof r.title==='string'&&v.config.kinds.includes(r.kind)&&r.payload?.format!=='initiative-v026'&&(isDM||r.revealed===true);
-  function install({apiUrl,apiKey,getSession,getCampaigns}){
+  function install({apiUrl,apiKey,getSession,getCampaigns,onMission}){
     const endpoint=apiUrl+'/rest/v1/';
     let owner=null;
     const views=[],states=new Map(),prefVersions=new Map();
@@ -111,7 +111,8 @@
         function control(label,fn){const b=button(controls,label,fn);b.disabled=d.busy;return b;}
         if(row.revealed)control(pref.read_at?'Mark unread':'Mark read',()=>personalAction(v,row,{read_at:pref.read_at?null:new Date().toISOString()}));
         control(pref.dismissed_at?'Restore to my view':'Dismiss for me',()=>personalAction(v,row,{dismissed_at:pref.dismissed_at?null:new Date().toISOString()}));
-        if(ctx.isDM){
+        if(row.kind==='mission'&&typeof onMission==='function')control('Open shared mission',()=>onMission({...row,campaign_id:ctx.campaign}));
+        else if(ctx.isDM){
           control('Edit entry',()=>edit(v,row));
           if(!row.archived_at)control(row.revealed?'Withdraw entry':'Publish entry',()=>change(v,row,{revealed:!row.revealed},
             row.revealed?'Withdraw this entry from party view?':'Publish this entry to all members of this campaign?'));
@@ -245,7 +246,7 @@
       v.draft=make(host,'div');v.draft.hidden=true;
       v.formTitle=make(v.draft,'h4','New private DM draft');
       v.kind=addLabel(v.draft,'Entry type','select');
-      for(const k of config.kinds)option(v.kind,k,types[k]);
+      for(const k of config.kinds)if(k!=='mission'||typeof onMission!=='function')option(v.kind,k,types[k]);
       v.title=addLabel(v.draft,'Draft title','input');v.title.maxLength=150;
       v.body=addLabel(v.draft,'Draft text','textarea');v.body.maxLength=20000;
       v.missionStatus=addLabel(v.draft,'Shared mission status','select');
@@ -272,7 +273,14 @@
     },30000);
     function refreshCampaigns(){for(const v of views)configure(v);}
     refreshCampaigns();
-    return {refreshCampaigns};
+    function refreshRecords(campaignId){
+      for(const v of views){
+        if(v.selected!==campaignId)continue;
+        const d=store(v);
+        if(d?.loaded&&!d.cleared&&!d.busy&&!dirty(d.draft))void load(v);
+      }
+    }
+    return {refreshCampaigns,refreshRecords};
   }
   root.KalezvestaCampaignLibrary={install};
 })(globalThis);

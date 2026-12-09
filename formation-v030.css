@@ -1,0 +1,17 @@
+.formation-sheet{min-width:0;max-width:100%;box-sizing:border-box}
+.formation-sheet [hidden]{display:none!important}
+.formation-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.55rem;margin:.65rem 0}
+.formation-controls label{flex:1 1 9rem;min-width:0}
+.formation-sheet button,.formation-sheet select,.formation-sheet input{min-height:44px;max-width:100%;white-space:normal}
+.formation-sheet input[type=checkbox]{display:block;width:44px;margin:0}
+.formation-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;width:100%;min-width:0}
+.formation-grid button{width:100%;min-width:0;min-height:46px;margin:0;padding:.2rem .1rem;font-size:clamp(.68rem,2.5vw,.88rem);line-height:1.12;overflow-wrap:anywhere;word-break:normal}
+.formation-grid button:disabled{opacity:.74}
+.formation-grid button[aria-pressed=true]{outline:2px solid #fff;outline-offset:-3px}
+.formation-grid button[data-side=pc]{background:#324a64;color:#fff}
+.formation-grid button[data-side=ally]{background:#345643;color:#fff}
+.formation-grid button[data-side=enemy]{background:#723b3c;color:#fff}
+.formation-sheet details li{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.35rem 0}
+.formation-sheet details li span{overflow-wrap:anywhere}
+
+.formation-grid button span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}

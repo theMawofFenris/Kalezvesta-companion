@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
 const {chromium}=require('playwright');
-const allowed=['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js'];
+const allowed=['formation-v030.js','formation-v030.css','encounter-v030.css','missions-v030.js','rewards-v030.js','workflow-v030.css','index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js'];
 const uid='11111111-1111-4111-8111-111111111111',cid='77777777-7777-4777-8777-777777777777';
 (async()=>{
  let server,browser;
@@ -34,7 +34,7 @@ const uid='11111111-1111-4111-8111-111111111111',cid='77777777-7777-4777-8777-77
    const page=await context.newPage();
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto(base);
-   assert.match(await page.locator('body').innerText(),/V0\.2[89]/);
+   assert.match(await page.locator('body').innerText(),/V0\.(?:2[89]|30)/);
    return {context,page};
   }
   const metrics=page=>page.evaluate(()=>{
@@ -63,7 +63,7 @@ const uid='11111111-1111-4111-8111-111111111111',cid='77777777-7777-4777-8777-77
     await page.locator('#accountEmail').fill('mobile-fixture@example.test');await page.locator('#accountPassword').fill('synthetic-password');
     await page.locator('#accountForm').evaluate(f=>f.requestSubmit());
     await page.waitForFunction(()=>document.querySelector('#accountStatus').textContent.includes('Manual cloud backups available'));
-    await page.locator('#commandTab').click();
+    await page.locator('#commandTab').click();await page.locator('#legacyCommand > summary').click();
     await page.locator('#tacticalGrid button').first().waitFor();
     const board=await page.locator('.tactical-viewport').evaluate(e=>({scroll:e.scrollWidth,width:e.clientWidth,cell:e.querySelector('button').getBoundingClientRect().height}));
     assert.ok(board.scroll>board.width&&board.cell>=44);

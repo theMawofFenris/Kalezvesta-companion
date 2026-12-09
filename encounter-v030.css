@@ -1,0 +1,57 @@
+/* The roster remains a single-column card list at phone widths. */
+#initiativePanel label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#initiativePanel input,
+#initiativePanel select,
+#initiativePanel textarea {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+#initiativePanel button,
+#initiativePanel select {
+  min-height: 44px;
+}
+#initiativePanel .encounter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-block: .65rem;
+}
+#initiativePanel .encounter-actions > button {
+  margin: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#initiativePanel .encounter-combatants {
+  display: grid;
+  gap: .65rem;
+  padding-inline-start: 1.5rem;
+}
+#initiativePanel .encounter-combatants > li {
+  min-width: 0;
+  padding: .55rem .65rem;
+  border: 1px solid currentColor;
+  border-radius: .4rem;
+  overflow-wrap: anywhere;
+}
+#initiativePanel .encounter-combatants > li.encounter-active {
+  border-width: 2px;
+  border-inline-start-width: .4rem;
+}
+#initiativePanel .encounter-combatants > li small {
+  display: block;
+}
+@media (max-width: 480px) {
+  #initiativePanel input,
+  #initiativePanel select,
+  #initiativePanel textarea {
+    font-size: 16px;
+  }
+  #initiativePanel .encounter-actions > button {
+    flex: 1 1 9rem;
+  }
+}

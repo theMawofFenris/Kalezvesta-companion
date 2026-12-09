@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const campaign='77777777-7777-4777-8777-777777777777';
 const member='11111111-1111-4111-8111-111111111111',dm='22222222-2222-4222-8222-222222222222',outsider='33333333-3333-4333-8333-333333333333';
 (async()=>{
- const allowed=new Set(['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js']);
+ const allowed=new Set(['formation-v030.js','formation-v030.css','encounter-v030.css','missions-v030.js','rewards-v030.js','workflow-v030.css','index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js']);
  let server,browser;
  if(!process.env.KV_BASE_URL){
   server=http.createServer((q,r)=>{
@@ -59,7 +59,7 @@ const member='11111111-1111-4111-8111-111111111111',dm='22222222-2222-4222-8222-
    });
    const p=await c.newPage();
    p.on('pageerror',e=>errors.push(e.message));
-   await p.goto(base);assert.match(await p.locator('body').innerText(),/V0\.2[5-9]/);
+   await p.goto(base);assert.match(await p.locator('body').innerText(),/V0\.(?:2[5-9]|30)/);
 
    await p.locator('#accountEmail').fill('fixture@example.test');
    await p.locator('#accountPassword').fill('synthetic-password');
@@ -69,7 +69,7 @@ const member='11111111-1111-4111-8111-111111111111',dm='22222222-2222-4222-8222-
   }
   const status=(p,text)=>p.waitForFunction(text=>document.querySelector('#tacticalStatus').textContent.includes(text),text);
   const a=await pageFor(dm);
-  await a.locator('#commandTab').click();await status(a,'Loaded 0');
+  await a.locator('#commandTab').click();await a.locator('#legacyCommand > summary').click();await status(a,'Loaded 0');
   await a.locator('#tacticalName').fill('Scout Section');await a.locator('#tacticalAssign').selectOption(member);
   await a.locator('#tacticalAdd').click();await status(a,'Unit added');
   await a.locator('#tacticalName').fill('Marshal Guard');await a.locator('#tacticalAssign').selectOption('');
@@ -77,7 +77,7 @@ const member='11111111-1111-4111-8111-111111111111',dm='22222222-2222-4222-8222-
 
   for (const width of [320,390,430]) {
     const b=await pageFor(member,width);
-    await b.locator('#commandTab').click();await status(b,'Loaded 2');
+    await b.locator('#commandTab').click();await b.locator('#legacyCommand > summary').click();await status(b,'Loaded 2');
     const vp=b.locator('.tactical-viewport');
     const pos=()=>vp.evaluate(e=>e.scrollLeft);
     assert.equal(await b.locator('#tacticalUnit').inputValue(),'');
