@@ -3,7 +3,7 @@
 Release in order. Verify each milestone with synthetic data at the app entry point before advancing. Keep updates recoverable; never delete production data for a release or test. Use least-privilege Supabase RLS, and stay on the existing plans.
 
 - [x] V0.19 Stable character IDs, recoverable character deletion, and legacy inventory migration.
-- [ ] V0.20 Account-isolated characters and inventories.
+- [x] V0.20 Account-isolated characters and inventories.
 - [ ] V0.21 Automatic cloud synchronization with conflict protection.
 - [ ] V0.22 Character portraits.
 - [ ] V0.23 Shared party inventory and treasury.
@@ -26,3 +26,8 @@ Rollback note: an older frontend does not understand stable inventory keys. Befo
 The original device-only keys remain guest data. Signed-in characters and inventories use storage scoped to the account UUID. A remembered sign-in must resolve before personal data is rendered. The app does not automatically claim or upload guest data; an explicit copy is available for an unused account. Manual backups are scoped to the signed-in account and to records without a campaign. Existing cloud policies remain unchanged in this release; campaign membership and campaign records are unaffected. This isolates accounts in the app, not from a person with access to browser developer tools on a shared device.
 
 Browser regression: `node test/v020.browser.cjs` uses synthetic users and a stubbed Supabase endpoint. It covers independent guest and account state, backup scoping, logout, and an interrupted remembered sign-in. No live accounts are created.
+
+## V0.21 automatic personal sync
+Only signed-in character and inventory records sync. The application uses one RLS-protected revisioned row per account, and compares both local and remote copies against the last synchronized snapshot. A write is conditional on the exact known revision. Conflicts stop automatic writes until the user chooses a copy. Both original copies are saved locally before resolution and can be downloaded from Home. Guest storage, campaign collections, and V0.18 manual backups are independent. The additive migration gives authenticated owners SELECT, INSERT, and revision/payload UPDATE only, with anonymous access and DELETE unavailable.
+
+Tests: `node test/v021.rls.cjs` (PGlite; synthetic roles and rows) and `node test/v021.browser.cjs` (Chromium; two simulated devices and no live writes).
