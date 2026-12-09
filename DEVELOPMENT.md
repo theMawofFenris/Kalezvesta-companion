@@ -2,7 +2,7 @@
 
 Release in order. Verify each milestone with synthetic data at the app entry point before advancing. Keep updates recoverable; never delete production data for a release or test. Use least-privilege Supabase RLS, and stay on the existing plans.
 
-- [ ] V0.19 Stable character IDs, recoverable character deletion, and legacy inventory migration.
+- [x] V0.19 Stable character IDs, recoverable character deletion, and legacy inventory migration.
 - [ ] V0.20 Account-isolated characters and inventories.
 - [ ] V0.21 Automatic cloud synchronization with conflict protection.
 - [ ] V0.22 Character portraits.
@@ -21,3 +21,8 @@ Unit tests: `node --test test/v019.test.cjs`.
 Browser regression: `node test/v019.browser.cjs` (Playwright and Chromium required; set `CHROMIUM_PATH` when needed). To test a deployed release with a throwaway browser context, set `KV_BASE_URL`. The test blocks network requests away from the app origin; it never writes to Supabase.
 
 Rollback note: an older frontend does not understand stable inventory keys. Before downgrading, export current records and use the on-device `kalezvesta-v019-before-migration-*` copy for the original legacy data. Do not delete the stable inventory data.
+
+## V0.20 account isolation
+The original device-only keys remain guest data. Signed-in characters and inventories use storage scoped to the account UUID. A remembered sign-in must resolve before personal data is rendered. The app does not automatically claim or upload guest data; an explicit copy is available for an unused account. Manual backups are scoped to the signed-in account and to records without a campaign. Existing cloud policies remain unchanged in this release; campaign membership and campaign records are unaffected. This isolates accounts in the app, not from a person with access to browser developer tools on a shared device.
+
+Browser regression: `node test/v020.browser.cjs` uses synthetic users and a stubbed Supabase endpoint. It covers independent guest and account state, backup scoping, logout, and an interrupted remembered sign-in. No live accounts are created.

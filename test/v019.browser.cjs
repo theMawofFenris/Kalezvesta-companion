@@ -10,15 +10,17 @@ const keys=['kalezvesta-characters-v1','kalezvesta-inventory-v1'];
 let server;
 if(!process.env.KV_BASE_URL){
   server=http.createServer((req,res)=>{
-    const file=new URL(req.url,'http://localhost').pathname==='/'?'index.html':'character-data.js';
+    const route=new URL(req.url,'http://localhost').pathname;const file=route==='/'?'index.html':route.slice(1);
+    if(!['index.html','account-storage.js','character-data.js'].includes(file)){res.writeHead(404).end();return;}
     res.setHeader('Content-Type',file.endsWith('.html')?'text/html':'application/javascript');
     res.end(fs.readFileSync(path.resolve(__dirname,'..',file)));
   });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 }
 const base=process.env.KV_BASE_URL||`http://127.0.0.1:${server.address().port}/`;
-const browser=await chromium.launch({ executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox'] });
+let browser;
 try{
+browser=await chromium.launch({ executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox'] });
 const context=await browser.newContext();
 await context.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
 await context.addInitScript(({keys,character,records})=>{
@@ -30,7 +32,7 @@ await context.addInitScript(({keys,character,records})=>{
 const page=await context.newPage();
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.goto(base);
-assert.match(await page.locator('body').innerText(),/V0\.19/);
+assert.match(await page.locator('body').innerText(),/V0\.(19|2[0-8])/);
 await page.locator('#characterTab').click();
 const read=()=>page.evaluate(([a,b])=>[JSON.parse(localStorage.getItem(a)),JSON.parse(localStorage.getItem(b))],keys);
 const [initial,migrated]=await read();
@@ -68,5 +70,5 @@ assert.equal(again[1].name,'Renamed');
 assert.deepEqual(unchanged,migrated);
 assert.deepEqual(errors,[]);
 console.log('Browser: actual entry point, duplicate names, positional migration, rename, cancellation, archive, inventory access, restore, reload all passed.');
-}finally{await browser.close(); if(server)server.close();}
+}finally{if(browser)await browser.close(); if(server)server.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
