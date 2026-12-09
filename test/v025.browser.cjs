@@ -8,7 +8,7 @@ const member='11111111-1111-4111-8111-111111111111',dm='22222222-2222-4222-8222-
  if(!process.env.KV_BASE_URL){
   server=http.createServer((q,r)=>{
    const f=new URL(q.url,'http://localhost').pathname.slice(1)||'index.html';
-   if(!allowed.has(f)){r.writeHead(404).end();return;}
+   if(!allowed.has(f)&&!/^[-a-z0-9]+\.(?:js|css)$/.test(f)){r.writeHead(404).end();return;}
    r.setHeader('Content-Type',f.endsWith('.html')?'text/html':f.endsWith('.css')?'text/css':'application/javascript');r.end(fs.readFileSync(path.resolve(__dirname,'..',f)));
   });
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -47,7 +47,7 @@ const member='11111111-1111-4111-8111-111111111111',dm='22222222-2222-4222-8222-
    });
    const p=await c.newPage();
    p.on('pageerror',e=>errors.push(e.message));
-   await p.goto(base);assert.match(await p.locator('body').innerText(),/V0\.2[5-8]/);
+   await p.goto(base);assert.match(await p.locator('body').innerText(),/V0\.2[5-9]/);
 
    await p.locator('#accountEmail').fill('fixture@example.test');
    await p.locator('#accountPassword').fill('synthetic-password');
@@ -66,6 +66,7 @@ const member='11111111-1111-4111-8111-111111111111',dm='22222222-2222-4222-8222-
   await b.locator('#commandTab').click();await status(b,'Loaded 2');
   await b.locator('#tacticalUnit').selectOption('unit-1');assert.equal(await b.locator('#tacticalOrders').isEnabled(),false);
   await b.locator('#tacticalUnit').selectOption('unit-0');assert.equal(await b.locator('#tacticalOrders').isEnabled(),true);
+  if(await b.locator('#tacticalMove').count())await b.locator('#tacticalMove').click();
   await b.getByRole('button',{name:'Cell 3, 2',exact:true}).click();
   await b.locator('#tacticalOrders').fill('Hold the fantasy bridge');
   await b.locator('#tacticalState').selectOption('Wounded');await b.locator('#tacticalSave').click();await status(b,'orders saved');

@@ -24,9 +24,37 @@ nav[aria-label="Main navigation"] button {
   overflow-wrap: anywhere;
 }
 .tactical-viewport {
+  display: block;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
   overflow-x: auto;
+  overflow-y: hidden;
   overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.tactical-navigation, .tactical-selection, .tactical-management {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-block: 8px;
+}
+.tactical-visible-columns {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+.tactical-management details {
+  flex-basis: 100%;
+}
+.tactical-management summary {
+  min-height: 44px;
+  padding-block: 11px;
+  cursor: pointer;
+}
+.tactical-selection button[aria-pressed=true] {
+  outline: 2px solid var(--gold);
 }
 .tactical-viewport:focus-visible {
   outline: 2px solid var(--gold);
@@ -57,7 +85,8 @@ nav[aria-label="Main navigation"] button {
   #tacticalCreate { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; }
   #tacticalCreate label { min-width: 0; }
   #tacticalAdd { grid-column: 1 / -1; justify-self: start; }
-  #tacticalGrid { min-width: 376px; }
+  .tactical-viewport { overflow-x: scroll; }
+  #tacticalGrid { min-width: 520px; }
   #tacticalGrid button { min-height: 44px; }
   .mobile-board-hint { display: block; color: var(--muted); }
   #initiativePanel ol, #combatLogPanel ol { padding-inline-start: 22px; }
