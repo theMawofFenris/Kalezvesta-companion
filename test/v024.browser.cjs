@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
 const {chromium}=require('playwright');
 const owner='11111111-1111-4111-8111-111111111111',member='22222222-2222-4222-8222-222222222222',cid='77777777-7777-4777-8777-777777777777';
-const allowed=['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js'];
+const allowed=['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js'];
 (async()=>{
  let server,browser;
  if(!process.env.KV_BASE_URL){
@@ -48,7 +48,7 @@ const allowed=['index.html','character-data.js','account-storage.js','personal-s
     if(!r)return send([]);Object.assign(r,post);return send([r]);
    });
    const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(base);
-   assert.match(await p.locator('body').innerText(),/V0\.2[4-8]/);
+   assert.match(await p.locator('body').innerText(),/V0\.2[4-9]/);
    await p.locator('#accountEmail').fill('fixture@example.test');await p.locator('#accountPassword').fill('synthetic-password');
    await p.locator('#accountForm').evaluate(f=>f.requestSubmit());
    await p.waitForFunction(()=>document.querySelector('#accountStatus').textContent.includes('Manual cloud backups available'));
@@ -69,7 +69,7 @@ const allowed=['index.html','character-data.js','account-storage.js','personal-s
   const article=lib(a).locator('article').filter({hasText:'A new session'});
   await article.getByText('Session journal · Private DM draft',{exact:true}).waitFor();
   a.once('dialog',d=>d.accept());await article.getByRole('button',{name:'Publish entry'}).click();
-  await article.getByText('Session journal · Published',{exact:true}).waitFor();
+  await article.getByText('Session journal · Published · Unread',{exact:true}).waitFor();
   await b.locator('#missionTab').click();await lib(b).getByRole('button',{name:'Load shared entries'}).click();
   await lib(b).getByText('A new session',{exact:true}).waitFor();
   assert.equal(await lib(b).getByText('DM secret',{exact:true}).count(),0);
