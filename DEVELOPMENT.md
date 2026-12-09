@@ -9,7 +9,7 @@ Release in order. Verify each milestone with synthetic data at the app entry poi
 - [x] V0.23 Shared party inventory and treasury.
 - [x] V0.24 Integrated campaign journals, atlas, and codex.
 - [x] V0.25 Multiplayer tactical command system.
-- [ ] V0.26 DM encounter and initiative management.
+- [x] V0.26 DM encounter and initiative management.
 - [ ] V0.27 Dice rolling and combat logs.
 - [ ] V0.28 Mobile interface refinement. Stop here.
 
@@ -54,3 +54,8 @@ Synthetic tests: `node test/v025.rls.cjs` and `node test/v025.browser.cjs`.
 Command → Encounter & initiative lets DMs save private encounters, add combatants, rank by initiative (ties sort by name), advance turns and rounds, and publish the result to campaign members. Existing encounter dispatches remain independent. Conditional writes stop stale editors from overwriting a newer encounter. The release reuses the existing campaign-record privacy policies and requires no new migration.
 
 Synthetic browser test: `node test/v026.browser.cjs`.
+
+## V0.27 dice and combat logs
+Command → Dice & combat log supports common tabletop notation such as d20, 2d6+3, and 1d8-1. It rolls locally with the browser cryptographic random source and rejection sampling. Rolling alone does not share data; use Record last roll to append it to the chosen campaign. Campaign members may also append notes. The new log records a server-derived author and timestamp and denies updates/deletes. It is campaign-scoped; the latest 100 entries are shown. This is a table tool, not a server-verified dice protocol.
+
+Synthetic tests: `node test/v027.dice.cjs`, `node test/v027.rls.cjs`, and `node test/v027.browser.cjs`.
