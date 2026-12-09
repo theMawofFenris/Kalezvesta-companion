@@ -10,7 +10,7 @@ const until=async fn=>{
   throw Error('Timed out waiting for a sync condition');
 };
 (async()=>{
-const files=new Set(['index.html','account-storage.js','character-data.js','personal-sync.js']);
+const files=new Set(['index.html','account-storage.js','character-data.js','personal-sync.js','portraits.js']);
 let server,browser;
 if(!process.env.KV_BASE_URL){
   server=http.createServer((req,res)=>{

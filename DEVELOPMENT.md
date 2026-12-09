@@ -4,7 +4,7 @@ Release in order. Verify each milestone with synthetic data at the app entry poi
 
 - [x] V0.19 Stable character IDs, recoverable character deletion, and legacy inventory migration.
 - [x] V0.20 Account-isolated characters and inventories.
-- [ ] V0.21 Automatic cloud synchronization with conflict protection.
+- [x] V0.21 Automatic cloud synchronization with conflict protection.
 - [ ] V0.22 Character portraits.
 - [ ] V0.23 Shared party inventory and treasury.
 - [ ] V0.24 Integrated campaign journals, atlas, and codex.
@@ -31,3 +31,6 @@ Browser regression: `node test/v020.browser.cjs` uses synthetic users and a stub
 Only signed-in character and inventory records sync. The application uses one RLS-protected revisioned row per account, and compares both local and remote copies against the last synchronized snapshot. A write is conditional on the exact known revision. Conflicts stop automatic writes until the user chooses a copy. Both original copies are saved locally before resolution and can be downloaded from Home. Guest storage, campaign collections, and V0.18 manual backups are independent. The additive migration gives authenticated owners SELECT, INSERT, and revision/payload UPDATE only, with anonymous access and DELETE unavailable.
 
 Tests: `node test/v021.rls.cjs` (PGlite; synthetic roles and rows) and `node test/v021.browser.cjs` (Chromium; two simulated devices and no live writes).
+
+## V0.22 character portraits
+Each portrait is center-cropped and re-encoded in the browser to a compact JPEG (at most 24,000 characters in the stored data URI). Only JPG, PNG, and WebP are accepted; SVG and remote image URLs are not rendered. Portraits are saved, exported and synced through the owning character's existing record. No public image bucket, additional service, or schema change is needed. Test: `node test/v022.browser.cjs`.

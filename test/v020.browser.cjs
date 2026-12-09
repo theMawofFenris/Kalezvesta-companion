@@ -8,7 +8,7 @@ const uid1='3299b9e9-9abb-43ee-b2fa-dd95c6cedf4f',uid2='a73eb20c-8511-49bb-a0c4-
 const character={name:'Legacy guest',player:'Test',race:'',class:'',level:1,hp:0,maxhp:0,ac:10,prof:2,str:10,dex:10,con:10,int:10,wis:10,cha:10,xp:0,background:'',notes:''};
 const savedItem={coins:[0,1,0,0,0],items:[{name:'Guest gear',category:'Equipment',qty:1,equipped:false,notes:''}]};
 (async()=>{
-const files=new Set(['index.html','account-storage.js','character-data.js','personal-sync.js']);
+const files=new Set(['index.html','account-storage.js','character-data.js','personal-sync.js','portraits.js']);
 let server;
 if(!process.env.KV_BASE_URL){
   server=http.createServer((req,res)=>{
