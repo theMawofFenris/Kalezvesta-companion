@@ -6,7 +6,7 @@ Release in order. Verify each milestone with synthetic data at the app entry poi
 - [x] V0.20 Account-isolated characters and inventories.
 - [x] V0.21 Automatic cloud synchronization with conflict protection.
 - [x] V0.22 Character portraits.
-- [ ] V0.23 Shared party inventory and treasury.
+- [x] V0.23 Shared party inventory and treasury.
 - [ ] V0.24 Integrated campaign journals, atlas, and codex.
 - [ ] V0.25 Multiplayer tactical command system.
 - [ ] V0.26 DM encounter and initiative management.
@@ -39,3 +39,8 @@ Each portrait is center-cropped and re-encoded in the browser to a compact JPEG 
 Home → Party inventory & treasury uses the chosen campaign's shared state, never a device or private account inventory. Campaign owners and members can read and save the shared quantities and coin balances. Outsiders and guests cannot access those rows. Concurrent writers save against the exact revision; when a save loses the race, the draft is still available to download. The additive migration does not modify or move any existing private inventory.
 
 Synthetic tests: `node test/v023.rls.cjs` and `node test/v023.browser.cjs`.
+
+## V0.24 shared campaign library
+Missions, Atlas, and Codex now each show the corresponding campaign records beside the original local tools. The journal combines mission dispatches and session entries. DMs can save a private draft, then explicitly publish or withdraw it. Members see published entries only. The library reuses the existing campaign RLS and dispatch editor; no local records are uploaded automatically.
+
+Synthetic browser test: `node test/v024.browser.cjs`.
