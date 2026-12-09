@@ -54,7 +54,7 @@ let server,browser;
   await loc('characterTab').click();await loc('characterArchives').locator('summary').click();await btn('characterArchives','Restore Named scout').click();
   assert.equal(await loc('characterPick').inputValue(),id);
   assert.equal((await read('kalezvesta-inventory-v1'))['character:'+id].items[0].name,'Rope');
-  await loc('missionTab').click();await p.locator('#legacyMissions > summary').click();await loc('missionNew').click();await label('missionEditor','Mission title').fill('Trip to the creek');
+  await loc('missionTab').click();await loc('missionNew').click();await label('missionEditor','Mission title').fill('Trip to the creek');
   await label('missionEditor','Status').selectOption('Completed');assert.equal(await label('missionEditor','Mission title').count(),0);
   assert.equal(await loc('missionList').getByRole('button').count(),0);
   await loc('missionRecordView').selectOption('closed');await loc('missionList').getByRole('button',{name:'Trip to the creek · Completed'}).click();
@@ -69,7 +69,7 @@ let server,browser;
    await loc(key+'RecordView').selectOption('archived');await loc(key+'List').getByRole('button',{name:new RegExp(title)}).click();
    confirm();await btn(key+'Editor','Delete '+item+' permanently').click();assert.equal(await loc(key+'List').getByRole('button').count(),0);
   }
-  await loc('commandTab').click();await p.locator('#legacyCommand > summary').click();await loc('add').click();await label('view','Lieutenant').fill('Local command test');await loc('commandDeselect').click();
+  await loc('commandTab').click();await loc('add').click();await label('view','Lieutenant').fill('Local command test');await loc('commandDeselect').click();
   assert.equal(await label('view','Lieutenant').count(),0);await loc('pick').selectOption({label:'Local command test'});
   confirm();await btn('view','Archive section').click();await loc('commandRecordView').selectOption('archived');
   await loc('pick').selectOption({label:'Local command test'});await btn('view','Restore section').click();

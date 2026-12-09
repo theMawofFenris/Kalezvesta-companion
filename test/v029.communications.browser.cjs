@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
 const {chromium}=require('playwright');
 const owner='11111111-1111-4111-8111-111111111111',member='22222222-2222-4222-8222-222222222222',cid='77777777-7777-4777-8777-777777777777';
-const allowed=fs.readdirSync(path.resolve(__dirname,'..')).filter(x=>x==='index.html'||x.endsWith('.js')||x.endsWith('.css'));
+const allowed=['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js'];
 (async()=>{
  let server,browser;
  if(!process.env.KV_BASE_URL){
@@ -17,7 +17,7 @@ const allowed=fs.readdirSync(path.resolve(__dirname,'..')).filter(x=>x==='index.
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
   const now='2026-12-09T00:00:00.000Z';
   const row=(id,kind,title,body,revealed=true)=>({id,kind,title,payload:{body},revealed,campaign_id:cid,updated_at:now});
-  const rows=[row('message','session','Opening dispatch','Meet the Marshal'),row('atlas','atlas','Northern Bridge','A crossing'),row('codex','codex','Archivist','Quiet historian'),row('private','session','DM secret','Not public',false)];
+  const rows=[row('mission','mission','Opening dispatch','Meet the Marshal'),row('atlas','atlas','Northern Bridge','A crossing'),row('codex','codex','Archivist','Quiet historian'),row('private','session','DM secret','Not public',false)];
   rows.push({...row('done','mission','Finished patrol','Reported back'),payload:{body:'Reported back',status:'Completed'}},
     {...row('structured','encounter','Initiative record','Do not show'),payload:{format:'initiative-v026'}});
   rows[0].payload.custom={keep:true};
@@ -67,7 +67,7 @@ const allowed=fs.readdirSync(path.resolve(__dirname,'..')).filter(x=>x==='index.
     else Object.assign(r,post);return send([r]);
    });
    const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(base);
-   assert.match(await p.locator('body').innerText(),/V0\.(?:2[4-9]|30)/);
+   assert.match(await p.locator('body').innerText(),/V0\.2[4-9]/);
    await p.locator('#accountEmail').fill('fixture@example.test');await p.locator('#accountPassword').fill('synthetic-password');
    await p.locator('#accountForm').evaluate(f=>f.requestSubmit());
    await p.waitForFunction(()=>document.querySelector('#accountStatus').textContent.includes('Manual cloud backups available'));
@@ -105,7 +105,7 @@ const allowed=fs.readdirSync(path.resolve(__dirname,'..')).filter(x=>x==='index.
   await lib(a).getByLabel('Draft title').fill('Edited dispatch');
   a.once('dialog',d=>d.accept());await lib(a).getByRole('button',{name:'Save changes'}).click();
   const edited=card(a,'Edited dispatch');await edited.waitFor();
-  assert.deepEqual(rows.find(r=>r.id==='message').payload.custom,{keep:true});
+  assert.deepEqual(rows.find(r=>r.id==='mission').payload.custom,{keep:true});
   for(const [button,wait] of [['Archive for campaign','hidden'],['Restore to campaign','hidden'],['Archive for campaign','hidden']]){
     a.once('dialog',d=>d.accept());await edited.getByRole('button',{name:button}).click();await edited.waitFor({state:wait});
     await filter(a,button==='Restore to campaign'?'active':'archive');await edited.waitFor();

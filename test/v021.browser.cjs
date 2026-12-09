@@ -10,7 +10,7 @@ const until=async fn=>{
   throw Error('Timed out waiting for a sync condition');
 };
 (async()=>{
-const files=new Set(['formation-v030.js','formation-v030.css','encounter-v030.css','missions-v030.js','rewards-v030.js','workflow-v030.css','index.html','account-storage.js','character-data.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js']);
+const files=new Set(['index.html','account-storage.js','character-data.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js']);
 let server,browser;
 if(!process.env.KV_BASE_URL){
   server=http.createServer((req,res)=>{
@@ -61,7 +61,7 @@ try{
     const p=await ctx.newPage();
     p.on('pageerror',e=>errors.push(e.message));
     await p.goto(base);
-    assert.match(await p.locator('body').innerText(),/V0\.(21|2[2-9]|30)/);
+    assert.match(await p.locator('body').innerText(),/V0\.(21|2[2-9])/);
     await p.locator('#homeTab').click();
     await p.locator('#accountEmail').fill('sync@example.test');
     await p.locator('#accountPassword').fill('synthetic-password');
@@ -99,27 +99,7 @@ try{
   B.once('dialog',d=>d.accept());
   await B.locator('#syncUseDevice').click();
   await until(()=>row.payload.character[0].name==='A stale device edit');
-  await B.locator('#characterTab').click();
-  blockB=true;
-  await name(B).fill('Unsent edit when rewards arrived');
-  const receipt='9b943bca-9737-4830-a325-da51bd42bbdf';
-  row={revision:row.revision+1,payload:{...row.payload,rewardReceipts:{[receipt]:true},
-    character:row.payload.character.map(c=>({...c,xp:120,level:2}))}};
-  blockB=false;
-  await clickSync(B);await B.locator('#syncUseCloud').waitFor();
-  assert.equal(await B.locator('#syncUseDevice').isVisible(),false);
-  assert.match(await B.locator('#syncStatus').innerText(),/Rewards arrived/);
-  B.once('dialog',d=>d.accept());await B.locator('#syncUseCloud').click();
-  await B.locator('#characterTab').click();
-  await until(async()=>await B.getByLabel('Experience points',{exact:true}).inputValue()==='120');
-  assert.equal(await B.getByLabel('Level',{exact:true}).inputValue(),'2');
-  await name(B).fill('Edit after keeping rewards');
-  await until(()=>row.payload.character[0].name==='Edit after keeping rewards');
-  assert.equal(row.payload.rewardReceipts[receipt],true);
-  assert.equal(row.payload.character[0].xp,120);
-  const rewardRecovery=await B.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.includes('kalezvesta-sync-recovery-v021')).map(([,v])=>JSON.parse(v)));
-  assert.ok(rewardRecovery.some(r=>r.device.character[0].name==='Unsent edit when rewards arrived'));
   assert.deepEqual(errors,[]);
-  console.log('Browser: conflict recovery, stale revision checks, and safe reward sync passed.');
+  console.log('Browser: initial push/pull, offline conflict, both recovery copies, stale CAS rejection, and explicit resolution passed.');
 }finally{if(browser)await browser.close();if(server)server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

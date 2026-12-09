@@ -11,7 +11,7 @@ let server;
 if(!process.env.KV_BASE_URL){
   server=http.createServer((req,res)=>{
     const route=new URL(req.url,'http://localhost').pathname;const file=route==='/'?'index.html':route.slice(1);
-    if(!['formation-v030.js','formation-v030.css','encounter-v030.css','missions-v030.js','rewards-v030.js','workflow-v030.css','index.html','account-storage.js','character-data.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js'].includes(file)){res.writeHead(404).end();return;}
+    if(!['index.html','account-storage.js','character-data.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js'].includes(file)){res.writeHead(404).end();return;}
     res.setHeader('Content-Type',file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':'application/javascript');
     res.end(fs.readFileSync(path.resolve(__dirname,'..',file)));
   });
@@ -32,7 +32,7 @@ await context.addInitScript(({keys,character,records})=>{
 const page=await context.newPage();
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.goto(base);
-assert.match(await page.locator('body').innerText(),/V0\.(19|2[0-9]|30)/);
+assert.match(await page.locator('body').innerText(),/V0\.(19|2[0-9])/);
 await page.locator('#characterTab').click();
 const read=()=>page.evaluate(([a,b])=>[JSON.parse(localStorage.getItem(a)),JSON.parse(localStorage.getItem(b))],keys);
 const [initial,migrated]=await read();

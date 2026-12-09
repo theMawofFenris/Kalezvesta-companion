@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
 const {chromium}=require('playwright');
 const owner='11111111-1111-4111-8111-111111111111',member='22222222-2222-4222-8222-222222222222',cid='77777777-7777-4777-8777-777777777777';
-const allowed=fs.readdirSync(path.resolve(__dirname,'..')).filter(x=>x==='index.html'||x.endsWith('.js')||x.endsWith('.css'));
+const allowed=['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js'];
 (async()=>{
  let server,browser;
  if(!process.env.KV_BASE_URL){
@@ -48,14 +48,14 @@ const allowed=fs.readdirSync(path.resolve(__dirname,'..')).filter(x=>x==='index.
     if(!r)return send([]);Object.assign(r,post);return send([r]);
    });
    const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(base);
-   assert.match(await p.locator('body').innerText(),/V0\.(?:2[4-9]|30)/);
+   assert.match(await p.locator('body').innerText(),/V0\.2[4-9]/);
    await p.locator('#accountEmail').fill('fixture@example.test');await p.locator('#accountPassword').fill('synthetic-password');
    await p.locator('#accountForm').evaluate(f=>f.requestSubmit());
    await p.waitForFunction(()=>document.querySelector('#accountStatus').textContent.includes('Manual cloud backups available'));
    return p;
   };
   const b=await as(member),a=await as(owner);
-  await b.locator('#missionTab').click();if(!await b.locator('#legacyMissions').evaluate(n=>n.open))await b.locator('#legacyMissions > summary').click();
+  await b.locator('#missionTab').click();
   const lib=p=>p.locator('[data-campaign-library="journal"]');
   await lib(b).getByText('Opening dispatch',{exact:true}).waitFor();
   assert.equal(await lib(b).getByText('DM secret',{exact:true}).count(),0);
@@ -64,13 +64,13 @@ const allowed=fs.readdirSync(path.resolve(__dirname,'..')).filter(x=>x==='index.
   const atlas=b.locator('[data-campaign-library="atlas"]');await atlas.getByText('Northern Bridge',{exact:true}).waitFor();
   await atlas.getByLabel('Search shared entries').fill('no such place');await atlas.getByText('No matching entries.',{exact:true}).waitFor();
   await b.locator('#codexTab').click();await b.locator('[data-campaign-library="codex"]').getByText('Archivist',{exact:true}).waitFor();
-  await a.locator('#missionTab').click();if(!await a.locator('#legacyMissions').evaluate(n=>n.open))await a.locator('#legacyMissions > summary').click();await lib(a).getByText('DM secret',{exact:true}).waitFor();
+  await a.locator('#missionTab').click();await lib(a).getByText('DM secret',{exact:true}).waitFor();
   await lib(a).getByLabel('Draft title').fill('A new session');await lib(a).getByLabel('Draft text').fill('Test story');await lib(a).getByRole('button',{name:'Save private draft'}).click();
   const article=lib(a).locator('article').filter({hasText:'A new session'});
   await article.getByText('Session journal · Private DM draft',{exact:true}).waitFor();
   a.once('dialog',d=>d.accept());await article.getByRole('button',{name:'Publish entry'}).click();
   await article.getByText('Session journal · Published · Unread',{exact:true}).waitFor();
-  await b.locator('#missionTab').click();if(!await b.locator('#legacyMissions').evaluate(n=>n.open))await b.locator('#legacyMissions > summary').click();await lib(b).getByRole('button',{name:'Load shared entries'}).click();
+  await b.locator('#missionTab').click();await lib(b).getByRole('button',{name:'Load shared entries'}).click();
   await lib(b).getByText('A new session',{exact:true}).waitFor();
   assert.equal(await lib(b).getByText('DM secret',{exact:true}).count(),0);
   assert.deepEqual(errors,[]);

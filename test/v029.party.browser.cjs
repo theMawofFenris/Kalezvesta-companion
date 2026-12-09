@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const campaign='77777777-7777-4777-8777-777777777777';
 const member='11111111-1111-4111-8111-111111111111',dm='22222222-2222-4222-8222-222222222222',outsider='33333333-3333-4333-8333-333333333333';
 (async()=>{
- const allowed=new Set(['formation-v030.js','formation-v030.css','encounter-v030.css','missions-v030.js','rewards-v030.js','workflow-v030.css','index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js','campaign-communications.js']);
+ const allowed=new Set(['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js','campaign-library.js','tactical-command.js','encounter-initiative.js','combat-log.js','mobile.css','mobile.js','ui-v029.css','ui-lifecycle-v029.js','campaign-communications.js']);
  let server,browser;
  if(!process.env.KV_BASE_URL){
   server=http.createServer((q,r)=>{
@@ -42,7 +42,7 @@ const member='11111111-1111-4111-8111-111111111111',dm='22222222-2222-4222-8222-
    });
    const p=await c.newPage();
    p.on('pageerror',e=>errors.push(e.message));
-   await p.goto(base);assert.match(await p.locator('body').innerText(),/V0\.(?:29|30)/);
+   await p.goto(base);assert.match(await p.locator('body').innerText(),/V0\.29/);
    assert.equal(await p.locator('#partyBox').isVisible(),false);
    await p.locator('#accountEmail').fill('fixture@example.test');
    await p.locator('#accountPassword').fill('synthetic-password');
