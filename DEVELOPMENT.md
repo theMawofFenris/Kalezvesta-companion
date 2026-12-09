@@ -5,7 +5,7 @@ Release in order. Verify each milestone with synthetic data at the app entry poi
 - [x] V0.19 Stable character IDs, recoverable character deletion, and legacy inventory migration.
 - [x] V0.20 Account-isolated characters and inventories.
 - [x] V0.21 Automatic cloud synchronization with conflict protection.
-- [ ] V0.22 Character portraits.
+- [x] V0.22 Character portraits.
 - [ ] V0.23 Shared party inventory and treasury.
 - [ ] V0.24 Integrated campaign journals, atlas, and codex.
 - [ ] V0.25 Multiplayer tactical command system.
@@ -34,3 +34,8 @@ Tests: `node test/v021.rls.cjs` (PGlite; synthetic roles and rows) and `node tes
 
 ## V0.22 character portraits
 Each portrait is center-cropped and re-encoded in the browser to a compact JPEG (at most 24,000 characters in the stored data URI). Only JPG, PNG, and WebP are accepted; SVG and remote image URLs are not rendered. Portraits are saved, exported and synced through the owning character's existing record. No public image bucket, additional service, or schema change is needed. Test: `node test/v022.browser.cjs`.
+
+## V0.23 party inventory and treasury
+Home → Party inventory & treasury uses the chosen campaign's shared state, never a device or private account inventory. Campaign owners and members can read and save the shared quantities and coin balances. Outsiders and guests cannot access those rows. Concurrent writers save against the exact revision; when a save loses the race, the draft is still available to download. The additive migration does not modify or move any existing private inventory.
+
+Synthetic tests: `node test/v023.rls.cjs` and `node test/v023.browser.cjs`.

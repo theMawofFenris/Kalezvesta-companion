@@ -1,0 +1,77 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
+const {chromium}=require('playwright');
+const campaign='77777777-7777-4777-8777-777777777777';
+const member='11111111-1111-4111-8111-111111111111',dm='22222222-2222-4222-8222-222222222222',outsider='33333333-3333-4333-8333-333333333333';
+(async()=>{
+ const allowed=new Set(['index.html','character-data.js','account-storage.js','personal-sync.js','portraits.js','campaign-party.js']);
+ let server,browser;
+ if(!process.env.KV_BASE_URL){
+  server=http.createServer((q,r)=>{
+   const f=new URL(q.url,'http://localhost').pathname.slice(1)||'index.html';
+   if(!allowed.has(f)){r.writeHead(404).end();return;}
+   r.setHeader('Content-Type',f.endsWith('.html')?'text/html':'application/javascript');r.end(fs.readFileSync(path.resolve(__dirname,'..',f)));
+  });
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ }
+ const base=process.env.KV_BASE_URL||`http://127.0.0.1:${server.address().port}/`;
+ try{
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+  let row=null,forbidden=0;const errors=[];
+  async function pageFor(uid){
+   const c=await browser.newContext();
+   await c.route('**/*',rt=>{
+    const q=rt.request(),url=new URL(q.url()),m=q.method();
+    if(url.origin===new URL(base).origin)return rt.continue();
+    if(url.hostname!=='zsnzirwteensiwtqtwyi.supabase.co')return rt.abort();
+    const headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,PATCH,OPTIONS','access-control-allow-headers':'*'};
+    const send=(json=[],status=200)=>rt.fulfill({json,status,headers});
+    if(m==='OPTIONS')return rt.fulfill({status:204,headers});
+    if(url.pathname==='/auth/v1/token')return send({user:{id:uid,email:'fixture@example.test'},access_token:uid,refresh_token:uid});
+    if(url.pathname==='/rest/v1/campaigns')return send(uid===outsider?[]:[{id:campaign,name:'Synthetic Blackstone',dm_id:dm}]);
+    if(url.pathname!=='/rest/v1/campaign_party')return send();
+    if(uid===outsider){forbidden++;return send({},403);}
+    if(m!=='POST')assert.equal(url.searchParams.get('campaign_id'),'eq.'+campaign);
+    if(m==='GET')return send(row?[row]:[]);
+    const input=q.postDataJSON();
+    if(m==='POST'){
+      if(row)return send({},409);
+      assert.equal(input.campaign_id,campaign);assert.equal(input.revision,1);
+    }else if(Number(url.searchParams.get('revision').slice(3))!==row.revision)return send([]);
+    row={revision:input.revision,coins:input.coins,items:input.items};
+    return send([row]);
+   });
+   const p=await c.newPage();
+   p.on('pageerror',e=>errors.push(e.message));
+   await p.goto(base);assert.match(await p.locator('body').innerText(),/V0\.2[3-8]/);
+   assert.equal(await p.locator('#partyBox').isVisible(),false);
+   await p.locator('#accountEmail').fill('fixture@example.test');
+   await p.locator('#accountPassword').fill('synthetic-password');
+   await p.locator('#accountForm').evaluate(f=>f.requestSubmit());
+   await p.waitForFunction(()=>document.querySelector('#accountStatus').textContent.includes('Manual cloud backups available'));
+   return p;
+  }
+  const status=(p,text)=>p.waitForFunction(text=>document.querySelector('#partyStatus').textContent.includes(text),text);
+  const a=await pageFor(dm),b=await pageFor(member),z=await pageFor(outsider);
+  assert.equal(await z.locator('#partyLoad').isEnabled(),false);assert.equal(forbidden,0);
+  await a.locator('#partyLoad').click();await status(a,'No party inventory yet');
+  await a.getByRole('button',{name:'+ Add shared item',exact:true}).click();
+  await a.locator('#partyFields').getByLabel('Item name',{exact:true}).fill('Shared Rope');
+  await a.locator('#partyFields').getByLabel('Gold',{exact:true}).fill('15');
+  await a.locator('#partySave').click();await status(a,'treasury saved');
+  await b.locator('#partyLoad').click();await status(b,'inventory loaded');
+  assert.equal(await b.locator('#partyFields').getByLabel('Gold',{exact:true}).inputValue(),'15');
+  assert.equal(await b.locator('#partyFields').getByLabel('Item name',{exact:true}).inputValue(),'Shared Rope');
+  await a.locator('#partyFields').getByLabel('Gold',{exact:true}).fill('20');
+  await a.locator('#partySave').click();await status(a,'treasury saved');
+  await b.locator('#partyFields').getByLabel('Gold',{exact:true}).fill('17');
+  await b.locator('#partySave').click();await status(b,'Someone else saved first');
+  assert.equal(await b.locator('#partyFields').getByLabel('Gold',{exact:true}).inputValue(),'17');
+  assert.equal(row.coins[1],20);
+  assert.equal(await b.locator('#partyExport').isEnabled(),true);
+  b.once('dialog',d=>d.accept());
+  await b.locator('#partyLoad').click();await status(b,'inventory loaded');
+  assert.equal(await b.locator('#partyFields').getByLabel('Gold',{exact:true}).inputValue(),'20');
+  assert.deepEqual(errors,[]);
+  console.log('Browser: guest hidden, outsider unavailable, DM/member shared state, safe stale write and reload passed.');
+ }finally{if(browser)await browser.close();if(server)server.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
